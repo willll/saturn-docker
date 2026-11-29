@@ -28881,7 +28881,7 @@ diff -crBN --binary sbl6/segasmp/dual/spr_mtx3.s sbl6_patch/segasmp/dual/spr_mtx
 + 	.balign 4
 + L279:                            ! static: sp3unitMatrix
 +           .long     0x00010000,0x00000000,0x00000000,0x00000000,0x00000000,0x00010000,0x00000000,0x00000000,0x00000000,0x00000000,0x00010000,0x00000000
-+           .bss
++           .section .bss
 + 	.balign 4
 + L270:                            ! static: sp3matrixStack
 +           .space 4*(384)
@@ -29700,7 +29700,7 @@ diff -crBN --binary sbl6/segasmp/dual/slv_mtx3.s sbl6_patch/segasmp/dual/slv_mtx
 + 	.balign 4
 + L279:                            ! static: sp3unitMatrix
 +           .long     0x00010000,0x00000000,0x00000000,0x00000000,0x00000000,0x00010000,0x00000000,0x00000000,0x00000000,0x00000000,0x00010000,0x00000000
-+           .bss
++           .section .bss
 + 	.balign 4
 + L270:                            ! static: sp3matrixStack
 +           .space 4*(384)
