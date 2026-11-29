@@ -28,18 +28,22 @@ Each tag is the same image built with a different GCC version for the SH-2 (`sh-
 | Tag | GCC (SH-2) | Notes |
 |-----|-----------|-------|
 | `gcc_16.2.0` | 16.2.0 | |
-| `gcc_16.1.0` | 16.1.0 | |
+| `gcc_16.1.0` | 16.1.0 | Deprecated: use `gcc_16.2.0` |
 | `gcc_15.3.0` | 15.3.0 | |
 | `gcc_15.2.0` | 15.2.0 | |
-| `gcc_15.1.0` | 15.1.0 | |
+| `gcc_15.1.0` | 15.1.0 | Deprecated: use `gcc_15.3.0` |
 | `gcc_14.3.0` | 14.3.0 | Default version of the Dockerfile |
 | `gcc_14.2.0` | 14.2.0 | |
+| `gcc_14.1.0` | 14.1.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_13.3.0` | 13.3.0 | |
+| `gcc_13.2.0` | 13.2.0 | Deprecated, no longer updated (last built 2024-07) |
+| `gcc_12.3.0` | 12.3.0 | Deprecated, no longer updated (last built 2024-07) |
+| `gcc_12.2.0` | 12.2.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_10.4.0` | 10.4.0 | No SRL (needs GCC 11+) |
 | `gcc_9.5.0`  | 9.5.0  | No SRL (needs GCC 11+) |
 | `gcc_8.4.0`  | 8.4.0  | No SRL (needs GCC 11+) |
 
-Older tags (`gcc_14.1.0`, `gcc_13.2.0`, `gcc_12.3.0`, `gcc_12.2.0`) are deprecated and no longer updated.
+Deprecated tags stay available but get no fixes; prefer a current tag for new work.
 
 ## What's inside
 

@@ -15,8 +15,8 @@ set( SATURN_COMMON $ENV{SATURN_COMMON} )
 set( SATURN_CMAKE $ENV{SATURN_CMAKE} )
 
 set(CMAKE_CXX_FLAGS "-fdiagnostics-color=always")
-# GCC 15 defaults to C23, where f() means f(void); SEGA's code and headers rely on the old meaning
-set(CMAKE_C_FLAGS "${GCC_STOP_ON_ERROR} -std=gnu17 -fdiagnostics-color=always")
+# GCC 15 defaults to C23, where f() means f(void); SEGA's code and headers rely on the old meaning (gnu11 also works on GCC 4.9)
+set(CMAKE_C_FLAGS "${GCC_STOP_ON_ERROR} -std=gnu11 -fdiagnostics-color=always")
 set(CMAKE_AS_FLAGS "")
 set(CMAKE_ASM_FLAGS "")
 
