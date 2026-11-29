@@ -283,7 +283,7 @@ These install SBL **6.3** in `$SATURN_SBL63` (`/opt/saturn/sbl63`), next to SBL 
 
 | Variable                 | Default Value | Description       |
 |---------------------------|---------------|-------------------|
-| `INSTALL_SRL_LIB`   | 1             | 0 to disable      |
+| `INSTALL_SRL_LIB`   | 1             | 0 to disable (SRL needs GCC 11 or newer; `build.sh` disables it for older versions) |
 | `SRL_LIB_TAG`           | 0.9.2       | Specify the version/tag |
 
 #### IAPETUS variables

@@ -17,7 +17,8 @@ if [ $INSTALL_SRL_LIB -eq 1 ]; then
 	#
 	# build Samples
 	#
-	./buildall.bat
+	# SRL's shared.mk deletes and relinks objects in one pass, so a parallel make races
+	MAKEFLAGS=-j1 ./buildall.bat
 
 else
 	echo "$(tput setaf 1)No SRL library will be built$(tput sgr 0)"

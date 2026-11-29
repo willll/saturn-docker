@@ -16,7 +16,8 @@ fi
 SH_AS="${YAUL_SH_TOOLCHAIN}/bin/${YAUL_PROG_SH_PREFIX}-as"
 SH_AS_ARGS="--fatal-warnings -I"${YAUL_INSTALL_ROOT}/share/yaul/ip""
 SH_CC="${YAUL_SH_TOOLCHAIN}/bin/${YAUL_PROG_SH_PREFIX}-gcc"
-SH_CC_ARGS="-nostdlib -m2 -mb -nostartfiles -specs=${YAUL_INSTALL_ROOT}/sh-elf/lib/ip.specs"
+# No LTO here; binutils 2.43's ld segfaults with the LTO plugin on the binary-output ip.x
+SH_CC_ARGS="-nostdlib -m2 -mb -nostartfiles -fno-use-linker-plugin -specs=${YAUL_INSTALL_ROOT}/sh-elf/lib/ip.specs"
 
 panic() {
     printf -- "%s: Error: %s\\n" "${PROGNAME}" "${1}" >&2
