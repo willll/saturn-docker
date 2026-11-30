@@ -19,6 +19,8 @@ docker build --no-cache --progress=plain \
               --build-arg GCC_VERSION_ARG=$1 \
               -t willll/saturn-docker:gcc_$1 . --file ./Dockerfile || exit 1
 
+./test.sh willll/saturn-docker:gcc_$1 || exit 1
+
 # Publish to Dpcker hub
 if [[ -n "$2" ]] && [[ "PUSH" == "$2" ]]; then
   docker push willll/saturn-docker:gcc_$1 || exit 1

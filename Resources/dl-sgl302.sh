@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 if [ $INSTALL_SGL_LIB -eq 1 ]; then
 
 	if [ ! -d $SATURN_TMP ]; then
@@ -40,7 +36,12 @@ if [ $INSTALL_SGL_LIB -eq 1 ]; then
 	#
 	# Extract
 	#
-	umask 664 && unzip $SATURN_TMP/sgl302.zip -d $SATURN_TMP
+	sha256sum -c - <<EOF
+2086f36d5deceff40ac8eaeac8fc1b78ab6fd16f1fa7e9f57af505215f7b17e0  $SATURN_TMP/sgl302.zip
+f58eb262ca286226b751d38f107c715c04bd4b6e6f1712278014a841ae0780e9  $SATURN_TMP/libsgl_real_elf_from_vbt.zip
+EOF
+
+	unzip $SATURN_TMP/sgl302.zip -d $SATURN_TMP
 
 	EXTRA_FILES="libsgl_real_elf_from_vbt.zip"
 
@@ -49,7 +50,7 @@ if [ $INSTALL_SGL_LIB -eq 1 ]; then
 		if [ -f "$SATURN_TMP/$F" ]; then
 			ls -lh "$SATURN_TMP/$F"
 
-			umask 644 && unzip "$SATURN_TMP/$F" -d $SATURN_TMP/sgl302
+			unzip "$SATURN_TMP/$F" -d $SATURN_TMP/sgl302
 			retVal=$?
 			if [ $retVal -ne 0 ]; then
 					echo "unzip $SATURN_TMP/$F failed !"
@@ -60,10 +61,6 @@ if [ $INSTALL_SGL_LIB -eq 1 ]; then
 		fi
 	done
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

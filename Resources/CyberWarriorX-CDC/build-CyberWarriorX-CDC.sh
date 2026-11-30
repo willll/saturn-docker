@@ -15,8 +15,6 @@ if [ $INSTALL_CYBERWARRIORX_CDC_LIB -eq 1 ]; then
 
 	cd $SATURN_TMP/cdcrepv100rc1
 
-	chmod -R 644 $SATURN_TMP/cdcrepv100rc1
-
 	#
 	# Create destination directories
 	#

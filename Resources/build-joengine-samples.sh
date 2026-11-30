@@ -1,14 +1,7 @@
 #!/bin/bash
 set -e
 
-VERBOSE=""
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-	$VERBOSE="VERBOSE=1"
-fi
-
-if [ $INSTALL_JO_ENGINE_SAMPLES -eq 1 ]; then
+if [ $INSTALL_JO_ENGINE_LIB -eq 1 ] && [ $INSTALL_JO_ENGINE_SAMPLES -eq 1 ]; then
 
 	if [ ! -d $SATURN_JOENGINE ]; then
 		echo "$SATURN_JOENGINE does not exist !"
@@ -84,17 +77,13 @@ if [ $INSTALL_JO_ENGINE_SAMPLES -eq 1 ]; then
 	do
 		echo "BUILDING $sample"
 		cd "$SATURN_JOENGINE/Samples/$sample"
-		make $VERBOSE clean || exit 1
-		make $VERBOSE $MAKEFLAGS || exit 1
+		make clean || exit 1
+		make $MAKEFLAGS || exit 1
 	done
 
 else
 	echo "$(tput setaf 1)No joengine samples will be built$(tput sgr 0)"
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

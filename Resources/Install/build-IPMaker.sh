@@ -1,10 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 : "${SATURN_IPMAKER:?SATURN_IPMAKER is not set}"
 : "${SATURN_TMP:?SATURN_TMP is not set}"
 : "${SATURN_ROOT:?SATURN_ROOT is not set}"
@@ -53,9 +49,5 @@ make -f "$SATURN_TMP/bin/Makefile" \
 			-C "$SATURN_TMP/bin/" install ${MAKEFLAGS:-}
 
 rm -rf "$SATURN_TMP/tmp"
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
-fi
 
 exit 0

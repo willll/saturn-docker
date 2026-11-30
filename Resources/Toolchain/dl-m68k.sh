@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 if [ $INSTALL_M68K_GCC -eq 1 ]; then
 
 	#git clone --depth 1 --branch gcc_$GCC_VERSION \
@@ -17,10 +13,6 @@ if [ $INSTALL_M68K_GCC -eq 1 ]; then
 
 	chmod +x "$BUILD_FOLDER"/*.sh
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

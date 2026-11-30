@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 if [ $INSTALL_M68K_GCC -eq 1 ]; then
 
 	export GCC_BOOTSTRAP="--disable-bootstrap"
@@ -17,10 +13,6 @@ if [ $INSTALL_M68K_GCC -eq 1 ]; then
 
 	. ./versions.sh && ./build.sh
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

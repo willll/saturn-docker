@@ -1,13 +1,6 @@
 #!/bin/bash
 set -e
 
-VERBOSE=""
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-	$VERBOSE="VERBOSE=1"
-fi
-
 if [ $INSTALL_SBL_LIB -eq 1 ]; then
 
 	if [ ! -d $SATURN_TMP ]; then
@@ -41,9 +34,9 @@ if [ $INSTALL_SBL_LIB -eq 1 ]; then
 			-DCMAKE_TOOLCHAIN_FILE=$SATURN_CMAKE/sega_saturn.cmake \
 			-DCMAKE_INSTALL_PREFIX=$SATURN_SBL \
 			-DCMAKE_BUILD_TYPE=$BUILD_TYPE -G Ninja || exit 1
-	ninja $VERBOSE -f $SATURN_TMP/sbl6/segalib/bin/build.ninja \
+	ninja -f $SATURN_TMP/sbl6/segalib/bin/build.ninja \
 									-C $SATURN_TMP/sbl6/segalib/bin/ $MAKEFLAGS || exit 1
-	ninja $VERBOSE -f $SATURN_TMP/sbl6/segalib/bin/build.ninja \
+	ninja -f $SATURN_TMP/sbl6/segalib/bin/build.ninja \
 									-C $SATURN_TMP/sbl6/segalib/bin/ install $MAKEFLAGS || exit 1
 
 	#
@@ -54,9 +47,9 @@ if [ $INSTALL_SBL_LIB -eq 1 ]; then
 			-DCMAKE_TOOLCHAIN_FILE=$SATURN_CMAKE/sega_saturn.cmake \
 			-DCMAKE_INSTALL_PREFIX=$SATURN_SBL \
 			-DCMAKE_BUILD_TYPE=$BUILD_TYPE -G Ninja || exit 1
-	ninja $VERBOSE $MAKEFLAGS -f $SATURN_TMP/sbl6/segalib/sat/bin/build.ninja \
+	ninja $MAKEFLAGS -f $SATURN_TMP/sbl6/segalib/sat/bin/build.ninja \
 									-C $SATURN_TMP/sbl6/segalib/sat/bin/ || exit 1
-	ninja $VERBOSE $MAKEFLAGS -f $SATURN_TMP/sbl6/segalib/sat/bin/build.ninja \
+	ninja $MAKEFLAGS -f $SATURN_TMP/sbl6/segalib/sat/bin/build.ninja \
 									-C $SATURN_TMP/sbl6/segalib/sat/bin/ install || exit 1
 
 	#
@@ -75,10 +68,6 @@ if [ $INSTALL_SBL_LIB -eq 1 ]; then
 else
 	echo "$(tput setaf 1)No SBL libraries will be built$(tput sgr 0)"
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

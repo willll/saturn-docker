@@ -21,8 +21,6 @@
 
 # * https://github.com/ReyeMe/SaturnRingLib
 
-# * https://github.com/cyberwarriorx/iapetus
-
 # * http://vberthelot.free.fr/SX/satdev/Tools.html
 
 # * https://github.com/buhman/scu-dsp-asm
@@ -44,7 +42,6 @@ ENV SATURN_JOENGINE=$SATURN_ROOT/joengine
 ENV SATURN_YAUL=$SATURN_ROOT/yaul
 ENV SATURN_SRL=$SATURN_ROOT/SaturnRingLib
 ENV SATURN_CYBERWARRIORX=$SATURN_ROOT/cyberwarriorx
-ENV SATURN_IAPETUS=$SATURN_CYBERWARRIORX/iapetus
 ENV SATURN_CYBERWARRIORX_CDC=$SATURN_CYBERWARRIORX/cdc
 ENV SATURN_CD=$SATURN_ROOT/cd_resources
 ENV SATURN_SAMPLES=$SATURN_ROOT/samples
@@ -95,8 +92,6 @@ ENV LANG=en_US.UTF-8
 ENV LANGUAGE=en_US:en
 ENV LC_ALL=en_US.UTF-8
 
-# COPY Resources/Install/ubuntu-packages.list /tmp
-
 # Core Development Packages
 RUN apt-get update \
     && apt-get install --no-install-recommends -y \
@@ -106,11 +101,10 @@ RUN apt-get update \
     cmake shtool intltool libtool gettext \
     autogen autoconf-archive xutils-dev \
     clang-tidy clang-format cppcheck \
-    xorriso doxygen ffmpeg ninja-build \
+    xorriso doxygen ninja-build \
     python3-pip python-is-python3 openssh-server \
     rsync zip pipx libgmp-dev libmpfr-dev sox \
-    libboost-all-dev \
-    libsox-fmt-all libsox-fmt-mp3 pkg-config \
+    libsox-fmt-mp3 pkg-config \
     libftdi1-dev libusb-1.0-0-dev libudev-dev \
     usbutils ripgrep socat bubblewrap gdb-multiarch \
     ## Make sure we leave any X11 related library behind
@@ -124,7 +118,7 @@ RUN apt-get update \
 # Base Directories
 RUN for directory in ${SATURN_ROOT} ${SATURN_SGL} ${SATURN_SBL} \
     ${SATURN_CMAKE} ${SATURN_JOENGINE} ${SATURN_YAUL} \
-    ${SATURN_IAPETUS} ${SATURN_TMP} "${SATURN_CD}" "${SATURN_SAMPLES}" \
+    ${SATURN_TMP} "${SATURN_CD}" "${SATURN_SAMPLES}" \
     "${SATURN_IPMAKER}" "${SATURN_SATCONV}" "${SATURN_COMMON}" \
     "${SATURN_CYBERWARRIORX_CDC}" "${SATURN_SRL}" "${SATURN_SCU_DSP}" "${SATURN_FTX}"; \
     do mkdir -p "$directory" && chmod -R 777 "$directory"; done
@@ -139,8 +133,7 @@ RUN echo 'PermitRootLogin yes' >> /etc/ssh/sshd_config \
     && echo 'PermitEmptyPasswords yes' >> /etc/ssh/sshd_config \
     && echo 'PasswordAuthentication yes' >> /etc/ssh/sshd_config \
     && echo 'Port 22' >> /etc/ssh/sshd_config \
-    && ssh-keygen -A \
-    && echo -e 'if [[ -n $SSH_CONNECTION ]] ; then\n /opt/saturn/common/startup.sh \n fi\n' >> ~/.bashrc
+    && ssh-keygen -A
 
 # SSH login fix
 RUN sed 's@session\s*required\s*pam_loginuid.so@session optional \
@@ -169,6 +162,8 @@ FROM linux AS tools
 ARG INSTALL_BOOST_LIB=1
 ARG FTX_TAG=v1.2
 ARG MEDNAFEN_TAG=v.02
+# sha256 of the mednafen binary of MEDNAFEN_TAG: change both together
+ARG MEDNAFEN_SHA256=87f12eb08df338a0a6ef8199290165820f2846ea648ca4d559a55bd68e1bf675
 USER root
 COPY --chown=$UNAME:$UNAME Resources/Install/ $SATURN_TMP/Install/
 RUN bash "$SATURN_TMP/Install/build-tools.sh"
@@ -285,9 +280,6 @@ COPY --chown=$UNAME:$UNAME Resources/CD $SATURN_CD
 # CMAKE variables
 ENV CMAKE_MODULE_PATH=${SATURN_CMAKE}
 
-# Set GCC for SH2 the default
-RUN source $SATURN_COMMON/gcc_sh2.env
-
 # Add GCC SH2 to alternatives
 # RUN update-alternatives --install /usr/bin/gcc gcc "${CC}" 100 \
 #                        --slave /usr/bin/g++ g++ "${CXX}"
@@ -307,6 +299,8 @@ FROM sh2 AS sgl
 
 ARG INSTALL_SGL_LIB=1
 ARG INSTALL_SGL_SAMPLES=1
+# Declared here, not in the sbl stage: build-sgl302.sh needs it, and later stages inherit it
+ARG INSTALL_SBL_LIB=1
 
 ENV SEGASGL=${SATURN_SGL}
 
@@ -324,7 +318,6 @@ FROM sgl AS sbl
 # Install SBL 6.01
 #
 
-ARG INSTALL_SBL_LIB=1
 ARG INSTALL_SBL_SAMPLES=1
 ARG INSTALL_SBL_EXAMPLES=1
 
@@ -469,26 +462,7 @@ RUN "$SATURN_TMP/yaul/set_env.sh" "$SATURN_TMP/build-yaul-examples.sh" \
 
 # TODO : Add https://github.com/ijacquez/saturn-compos.git
 
-FROM yaul AS iapetus
-
-#
-# Install Iapetus
-#
-
-ARG INSTALL_IAPETUS_SAMPLES=0
-ARG INSTALL_IAPETUS_LIB=0
-# IAPETUS commit from 2019.03.19 https://github.com/cyberwarriorx/iapetus/tree/955d7c50f634cdd18722657c920987200d9ba3a5
-ARG IAPETUS_COMMIT_SHA=955d7c50f634cdd18722657c920987200d9ba3a5
-
-COPY --chown=$UNAME:$UNAME Resources/iapetus/dl-iapetus.sh "$SATURN_TMP"
-RUN "$SATURN_TMP/dl-iapetus.sh"
-COPY --chown=$UNAME:$UNAME Resources/iapetus/build-iapetus.sh "$SATURN_TMP"
-COPY --chown=$UNAME:$UNAME Resources/iapetus/build-iapetus-samples.sh "$SATURN_TMP"
-RUN "$SATURN_TMP/build-iapetus.sh" \
-    && "$SATURN_TMP/build-iapetus-samples.sh" \
-    && rm -rf "${SATURN_TMP:?}/"*
-
-FROM iapetus AS cdc
+FROM yaul AS cdc
 
 #
 # CyberWarriorX's CDC Library : Reverse-engineering of the Sega's CDC library
@@ -557,4 +531,5 @@ LABEL \
 ENTRYPOINT ["/opt/saturn/common/startup.sh"]
 
 EXPOSE 22
-CMD ["/usr/sbin/sshd","-D"]
+# startup.sh already started sshd: keep the container alive
+CMD ["sleep", "infinity"]

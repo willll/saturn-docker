@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 if [ $INSTALL_SRL_LIB -eq 1 ]; then
 
 	if [ ! -d $SATURN_SRL ]; then
@@ -27,10 +23,6 @@ if [ $INSTALL_SRL_LIB -eq 1 ]; then
 else
 	echo "$(tput setaf 1)No SRL library will be built$(tput sgr 0)"
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

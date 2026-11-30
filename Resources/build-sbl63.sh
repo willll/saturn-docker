@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 if [ $INSTALL_SBL63_LIB -eq 1 ]; then
 
 	cd "$SATURN_SBL63"
@@ -23,10 +19,6 @@ if [ $INSTALL_SBL63_LIB -eq 1 ]; then
 else
 	echo "$(tput setaf 1)No SBL 6.3 will be installed$(tput sgr 0)"
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

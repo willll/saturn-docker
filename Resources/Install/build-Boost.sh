@@ -1,10 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 : "${INSTALL_BOOST_LIB:?INSTALL_BOOST_LIB is not set}"
 : "${BOOST_ROOT:?BOOST_ROOT is not set}"
 : "${SATURN_TMP:?SATURN_TMP is not set}"
@@ -113,10 +109,6 @@ if [ "$INSTALL_BOOST_LIB" -eq 1 ]; then
 else
 	echo "$(tput setaf 1)Boost is not installed$(tput sgr 0)"
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0
