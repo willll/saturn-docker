@@ -552,7 +552,7 @@ LABEL \
     org.label-schema.build-date=$BUILD_DATE \
     org.label-schema.vcs-ref=$VCS_REF \
     org.label-schema.version=$BUILD_VERSION \
-    org.label-schema.docker.cmd="docker run -it -p 2222:22 --rm -v ${pwd}:/saturn saturn-docker"
+    org.label-schema.docker.cmd="docker run -it -p 127.0.0.1:2222:22 --rm -v \$(pwd):/saturn saturn-docker"
 
 ENTRYPOINT ["/opt/saturn/common/startup.sh"]
 
