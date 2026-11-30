@@ -61,9 +61,15 @@ To run the container interactively:
 ```bash
 docker run -it --rm -v $(pwd):/saturn saturn-docker /bin/bash
 ```
-To run the container with SSH support and current user:
+To run the container with SSH support (the SSH server starts only when the container runs as root, which is the default):
 ```bash
-docker run -it -p 2222:22 --rm --user $(id -u):$(id -g) -v $(pwd):/saturn saturn-docker /bin/bash
+docker run -it -p 127.0.0.1:2222:22 --rm -v $(pwd):/saturn saturn-docker /bin/bash
+```
+Keep `127.0.0.1:`: root's password is `root`, and plain `-p 2222:22` opens SSH on every network interface.
+
+To run the container as the current user (without SSH):
+```bash
+docker run -it --rm --user $(id -u):$(id -g) -v $(pwd):/saturn saturn-docker /bin/bash
 ```
 
 ### Map a device from host to container
@@ -77,7 +83,7 @@ services:
   build-saturn:
     build: .
     ports:
-      - "${SSH_PORT:-2222}:22"
+      - "127.0.0.1:${SSH_PORT:-2222}:22"
     command: /bin/bash
     tty: true
     devices:
@@ -168,7 +174,11 @@ Explore the images on Docker Hub: [Saturn Docker Tags](https://hub.docker.com/r/
 ### Mount with SSHFS
 To mount the container with SSHFS:
 ```bash
-sudo sshfs -o allow_other root@192.168.1.161:/saturn /home/will/tmp/sshfs/ -p 2222
+sudo sshfs -o allow_other root@127.0.0.1:/saturn /home/will/tmp/sshfs/ -p 2222
+```
+If the container runs on a remote server (here `192.168.1.161`), its SSH port is only open on that server. Forward it first, and leave this running while you use the mount:
+```bash
+ssh -N -L 2222:127.0.0.1:2222 root@192.168.1.161
 ```
 
 ### Copy Your SSH Key into the Container

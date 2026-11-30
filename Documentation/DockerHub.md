@@ -23,7 +23,9 @@ sh-elf-gcc --version
 
 ## Tags
 
-Each tag is the same image built with a different GCC version for the SH-2 (`sh-elf`), from the matching `gcc_<version>` branch of [Saturn-SDK-GCC-SH2](https://github.com/willll/Saturn-SDK-GCC-SH2).
+Each tag is built with a different GCC version for the SH-2 (`sh-elf`), from the matching `gcc_<version>` branch of [Saturn-SDK-GCC-SH2](https://github.com/willll/Saturn-SDK-GCC-SH2). Apart from the differences noted below, the tags share the same contents.
+
+The 2024 tags (12.2.0, 12.3.0 and 13.2.0) are older images, and their toolchain branches now end in `_deprecated` (for example `gcc_12.3.0_deprecated`). They have Jo Engine 2024.2, no SBL 6.3 and no SRL, do not have Mednafen, FTX or the SCU-DSP assembler on `PATH`, and start in `/opt/saturn/tmp/` instead of `/saturn`.
 
 | Tag | GCC (SH-2) | Notes |
 |-----|-----------|-------|
@@ -34,7 +36,6 @@ Each tag is the same image built with a different GCC version for the SH-2 (`sh-
 | `gcc_15.1.0` | 15.1.0 | Deprecated: use `gcc_15.3.0` |
 | `gcc_14.3.0` | 14.3.0 | Default version of the Dockerfile |
 | `gcc_14.2.0` | 14.2.0 | |
-| `gcc_14.1.0` | 14.1.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_13.3.0` | 13.3.0 | |
 | `gcc_13.2.0` | 13.2.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_12.3.0` | 12.3.0 | Deprecated, no longer updated (last built 2024-07) |
@@ -46,6 +47,8 @@ Each tag is the same image built with a different GCC version for the SH-2 (`sh-
 Deprecated tags stay available but get no fixes; prefer a current tag for new work.
 
 ## What's inside
+
+This section describes the current images, not the 2024 tags (12.2.0, 12.3.0 and 13.2.0).
 
 Everything lives under `/opt/saturn`. The working directory is `/saturn` (a volume).
 
@@ -79,11 +82,11 @@ docker run -it --rm --device=/dev/ttyUSB0:/dev/ttyUSB0 \
 **Remote development over SSH** (e.g. VS Code Remote-SSH). The SSH server starts only when the container runs as root:
 
 ```bash
-docker run -d -p 2222:22 --user root -v "$(pwd)":/saturn willll/saturn-docker:gcc_14.3.0
+docker run -d -p 127.0.0.1:2222:22 --user root -v "$(pwd)":/saturn willll/saturn-docker:gcc_14.3.0 sleep infinity
 ssh -p 2222 root@localhost
 ```
 
-> ⚠️ The image is meant for local development: root's password is `root` and SSH allows password login. Do not expose port 22 to an untrusted network.
+> ⚠️ The image is meant for local development: root's password is `root` and SSH allows password login. Keep `127.0.0.1:` in `-p`, so that only your computer can reach the SSH port: plain `-p 2222:22` opens it on every network interface.
 
 ## Build your own
 
@@ -93,6 +96,12 @@ Clone the repository and pick the GCC version and components with build argument
 git clone https://github.com/willll/saturn-docker.git
 cd saturn-docker
 docker build --build-arg GCC_VERSION_ARG=14.3.0 -t saturn-docker .
+```
+
+SRL needs GCC 11 or newer. For an older GCC, switch it off (`build.sh` does this for you):
+
+```bash
+docker build --build-arg GCC_VERSION_ARG=10.4.0 --build-arg INSTALL_SRL_LIB=0 -t saturn-docker .
 ```
 
 Every library and sample set can be switched off (`INSTALL_SGL_LIB=0`, `INSTALL_YAUL_SAMPLES=0`, …). The full list of build arguments is in the [README](https://github.com/willll/saturn-docker#list-of-variables).

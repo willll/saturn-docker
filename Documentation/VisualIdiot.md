@@ -50,7 +50,7 @@ Note : since the terminal is connected to the docker container, **you cannot dir
 Pre-built images are available from Docker Hub: [Docker Hub](https://hub.docker.com/r/willll/saturn-docker/tags).
 
 + `docker pull willll/saturn-docker:gcc_14.3.0`
-+ `docker run -it -p 2222:22 --rm -v $(pwd):/saturn saturn-docker:gcc_14.3.0 /bin/bash`
++ `docker run -it -p 127.0.0.1:2222:22 --rm -v $(pwd):/saturn willll/saturn-docker:gcc_14.3.0 /bin/bash`
 + Note: `$(pwd)` represents the local folder shared between the Docker container and your host computer.
 
 ### Container Configuration - An Easy Way
@@ -70,17 +70,18 @@ Build you own image from github :
 
 + clone the Repository : git clone https://github.com/willll/saturn-docker.git
 + build the image : cd saturn-docker && docker build --build-arg GCC_VERSION_ARG=14.3.0 -t saturn-docker . --file ./Dockerfile
-+ run it : docker run -it -p 2222:22 --rm -v /tmp/shared:/saturn saturn-docker /bin/bash
++ run it : docker run -it -p 127.0.0.1:2222:22 --rm -v /tmp/shared:/saturn saturn-docker /bin/bash
 + Note : /tmp/shared being the local folder shared between the docker and your host computer.
-+ Note2 : 2222 will be the SSH port to reach out the container.
++ Note2 : 2222 will be the SSH port to reach out the container, from this computer only. Keep `127.0.0.1:`: root's password is `root`, and plain `-p 2222:22` opens SSH on every network interface.
 + Share your SSH certificate with the container (TODO : make it permanent) : ssh-copy-id -p 2222 root@127.0.0.1
 
 ### Share your code between docker and Visual Studio
 
 That does not apply if you are running docker on your computer, but for people using remote servers.
 
-+ Share using sshfs (https://code.visualstudio.com/docs/remote/troubleshooting#_using-sshfs-to-access-files-on-your-remote-host) : sudo sshfs -o allow_other root@192.168.1.161:/saturn /tmp/saturn/ -p 2222
-+ Note : This command will map the directory /saturn hosted on the SSH server 192.168.1.161, using the port 2222, to the local folder /tmp/saturn/
++ The container's SSH port is only open on the server, so forward it first and leave this running : ssh -N -L 2222:127.0.0.1:2222 root@192.168.1.161
++ Share using sshfs (https://code.visualstudio.com/docs/remote/troubleshooting#_using-sshfs-to-access-files-on-your-remote-host) : sudo sshfs -o allow_other root@127.0.0.1:/saturn /tmp/saturn/ -p 2222
++ Note : This command will map the directory /saturn of the container on the server 192.168.1.161, through the forwarded port 2222, to the local folder /tmp/saturn/
 + Note2 : Default SSH credentials for SSH are root/root
 
 ### Visual Studio Code Configuration
@@ -127,7 +128,7 @@ These tasks are configured to use a local SSH server on `127.0.0.1:2222`. Howeve
     {
         "label": "Compile Docker [RELEASE]",
         "type": "shell",
-        "command": "docker run -it -p 2222:22 --rm -v $(pwd):/saturn saturn-docker:latest /bin/sh -c \"\
+        "command": "docker run -it --rm -v $(pwd):/saturn saturn-docker:latest /bin/sh -c \"\
                     mkdir -p /saturn/build && \
                     cd /saturn/build && rm -rf * && \
                     cmake -DCMAKE_TOOLCHAIN_FILE=\\$SATURN_CMAKE/sega_saturn.cmake \
@@ -140,7 +141,7 @@ These tasks are configured to use a local SSH server on `127.0.0.1:2222`. Howeve
     {
         "label": "Clean Docker",
         "type": "shell",
-        "command": "docker run -it -p 2222:22 --rm -v $(pwd):/saturn saturn-docker:latest /bin/sh -c \
+        "command": "docker run -it --rm -v $(pwd):/saturn saturn-docker:latest /bin/sh -c \
                     \"rm -rf /saturn/build/* && rm -rf /saturn/helloworld/*\"",
     }
 ```
@@ -153,7 +154,7 @@ These tasks are configured to use a local SSH server on `127.0.0.1:2222`. Howeve
 
   ![Remote Explorer](Images/VSCode-Remote_Server.png)
 
-  - Enter the connection string you would normally use to connect to your server, for example: `ssh root@192.168.1.161 -p 2222`
+  - Enter the connection string you would normally use to connect to your server, for example `ssh root@127.0.0.1 -p 2222`, or `ssh -J root@192.168.1.161 root@127.0.0.1 -p 2222` if the container runs on the server 192.168.1.161 (the screenshots show the older direct connection)
   - It should update your configuration file to something like:
 
   ![SSH Config](Images/VSCode-SSH_Configuration.png)
