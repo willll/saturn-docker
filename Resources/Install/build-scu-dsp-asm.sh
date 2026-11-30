@@ -1,10 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 : "${SATURN_SCU_DSP:?SATURN_SCU_DSP is not set}"
 : "${SATURN_TMP:?SATURN_TMP is not set}"
 
@@ -33,9 +29,5 @@ mv "$SATURN_TMP/tmp/scu-dsp-asm" "$SATURN_TMP/tmp/scu-dsp-dis" \
 	"$SATURN_TMP/tmp/gen" "$SATURN_TMP/tmp/test" "$SATURN_SCU_DSP/"
 
 rm -rf "$SATURN_TMP/tmp"
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
-fi
 
 exit 0

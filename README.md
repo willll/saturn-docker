@@ -28,7 +28,6 @@
      - [JO ENGINE variables](#jo-engine-variables)
      - [Yaul variables](#yaul-variables)
      - [SRL variables](#srl-variables)
-     - [IAPETUS variables](#iapetus-variables)
      - [CyberwarriorX CDC](#cyberwarriorx-cdc)
    - [Tools](#tools)
      - [SGL 3.02](#sgl-302)
@@ -55,6 +54,12 @@ To build the Docker image:
 ```bash
 docker build -t saturn-docker . --file ./Dockerfile
 ```
+
+To check a built image (the container stays up, `sgl.h` compiles):
+```bash
+./test.sh saturn-docker
+```
+`build.sh` and `build_vanilla.sh` run it before pushing.
 
 ### Run it
 To run the container interactively:
@@ -211,7 +216,7 @@ docker build --build-arg ssh_pub_key="$(cat ~/.ssh/host_ca.pub)" --squash -t sat
 
 | Variable        | Default Value | Description          |
 |------------------|---------------|----------------------|
-| `INSTALL_BOOST_LIB`    | 1     | 0 to disable Boost installation |
+| `INSTALL_BOOST_LIB`    | 1     | 0 to disable Boost installation (CueMaker and ftx need it: keep 1 unless you remove them) |
 
 #### FTX variables
 
@@ -224,6 +229,7 @@ docker build --build-arg ssh_pub_key="$(cat ~/.ssh/host_ca.pub)" --squash -t sat
 | Variable           | Default Value | Description                         |
 |---------------------|---------------|-------------------------------------|
 | `MEDNAFEN_TAG`      | v.02          | Specify the version/tag             |
+| `MEDNAFEN_SHA256`   | *(sha256 of v.02)* | SHA-256 of that tag's `mednafen` binary: change it with `MEDNAFEN_TAG` |
 
 #### GCC(SH2) build variables
 
@@ -295,14 +301,6 @@ These install SBL **6.3** in `$SATURN_SBL63` (`/opt/saturn/sbl63`), next to SBL 
 |---------------------------|---------------|-------------------|
 | `INSTALL_SRL_LIB`   | 1             | 0 to disable (SRL needs GCC 11 or newer; `build.sh` disables it for older versions) |
 | `SRL_LIB_TAG`           | 0.9.2       | Specify the version/tag |
-
-#### IAPETUS variables
-
-| Variable                   | Default Value                     | Description       |
-|-----------------------------|-----------------------------------|-------------------|
-| `INSTALL_IAPETUS_LIB`       | 0                                 | 1 to enable       |
-| `INSTALL_IAPETUS_SAMPLES`   | 0                                 | 1 to enable       |
-| `IAPETUS_COMMIT_SHA`        | 955d7c50f634cdd18722657c920987200d9ba3a5 | Specify commit SHA |
 
 #### CyberwarriorX CDC
 

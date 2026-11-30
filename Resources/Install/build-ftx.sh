@@ -1,10 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 : "${SATURN_FTX:?SATURN_FTX is not set}"
 : "${SATURN_TMP:?SATURN_TMP is not set}"
 
@@ -51,9 +47,5 @@ fi
 cp "$SATURN_TMP/tmp/build/ftx" "$SATURN_FTX"
 
 rm -rf "$SATURN_TMP/tmp"
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
-fi
 
 exit 0

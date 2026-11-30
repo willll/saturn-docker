@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 if [ $INSTALL_SBL_LIB -eq 1 ]; then
 
 	if [ ! -d $SATURN_TMP ]; then
@@ -19,12 +15,10 @@ if [ $INSTALL_SBL_LIB -eq 1 ]; then
 	    exit 1
 	fi
 
-	umask 664 && unzip $SATURN_TMP/sbl6.zip -d $SATURN_TMP
+	echo "1dcd4a44bc40c2c2a42528e9e32114b8b4b6ec1ec0030d9424501b04d427458e  $SATURN_TMP/sbl6.zip" | sha256sum -c -
 
-fi
+	unzip $SATURN_TMP/sbl6.zip -d $SATURN_TMP
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

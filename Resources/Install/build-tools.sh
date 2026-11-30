@@ -1,10 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 : "${SATURN_TMP:?SATURN_TMP is not set}"
 : "${UNAME:?UNAME is not set}"
 
@@ -54,10 +50,6 @@ if [ -n "${MEDNAFEN_TAG:-}" ]; then
 	run_as_user "bash \"$SCRIPT_DIR/build-mednafen.sh\" \"$MEDNAFEN_TAG\""
 else
 	run_as_user "bash \"$SCRIPT_DIR/build-mednafen.sh\""
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

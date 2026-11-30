@@ -14,6 +14,9 @@ if [ $INSTALL_CYBERWARRIORX_CDC_LIB -eq 1 ]; then
 	    exit 1
 	fi
 
+	# The host has no HTTPS: the checksum is what guards this download
+	echo "cb7a3c4a174c416f782a40c77d5c6bea9587f600766a5f82c9568a9985d82048  $SATURN_TMP/cdcrepv100rc1.zip" | sha256sum -c -
+
 	unzip $SATURN_TMP/cdcrepv100rc1.zip -d $SATURN_TMP/cdcrepv100rc1
 
 fi

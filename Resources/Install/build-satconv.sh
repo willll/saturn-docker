@@ -1,10 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 : "${SATURN_SATCONV:?SATURN_SATCONV is not set}"
 : "${SATURN_TMP:?SATURN_TMP is not set}"
 
@@ -38,9 +34,5 @@ make -f "$SATURN_TMP/tmp/Makefile" \
 cp "$SATURN_TMP/tmp/satconv" "$SATURN_TMP/tmp/readme.txt" "$SATURN_TMP/tmp/license.txt" "$SATURN_SATCONV"
 
 rm -rf "$SATURN_TMP/tmp"
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
-fi
 
 exit 0

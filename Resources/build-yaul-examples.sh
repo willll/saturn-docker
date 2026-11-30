@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 build () {
 	echo "BUILDING $1"
 	# -j1: some Makefiles have rules with two targets (dbgio-font: "work/mrc_squa.cpd work/mrc_squa.pal:"), run twice at
@@ -13,7 +9,7 @@ build () {
 	make -C $1 all -j1
 }
 
-if [[ $INSTALL_YAUL_SAMPLES -eq 1 ]]; then
+if [[ $INSTALL_YAUL_LIB -eq 1 && $INSTALL_YAUL_SAMPLES -eq 1 ]]; then
 
 	if [ ! -d $SATURN_YAUL ]; then
 		echo "$SATURN_YAUL does not exist !"
@@ -105,10 +101,6 @@ if [[ $INSTALL_YAUL_SAMPLES -eq 1 ]]; then
 else
 	echo "$(tput setaf 1)No YAUL examples will be built$(tput sgr 0)"
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

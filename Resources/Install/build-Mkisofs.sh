@@ -1,10 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 : "${SATURN_CD:?SATURN_CD is not set}"
 : "${SATURN_TMP:?SATURN_TMP is not set}"
 
@@ -49,9 +45,5 @@ if [ ! -x "$SATURN_CD/mkisofs" ]; then
 fi
 
 rm -rf "$SATURN_TMP/tmp"
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
-fi
 
 exit 0

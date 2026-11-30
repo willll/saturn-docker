@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 if [ $INSTALL_SGL_LIB -eq 1 ]; then
 
 	if [ ! -d $SATURN_TMP ]; then
@@ -63,18 +59,14 @@ if [ $INSTALL_SGL_LIB -eq 1 ]; then
 	cp -r $SATURN_TMP/sgl302/sample/common/* $1/common
 	cp -r $SATURN_TMP/sgl302/sample/scroll/ $1/demos/biplane
 
-	if [[ $INSTALL_SBL_LIB != 1 ]]; then
-		# Removed, will come from SBL
+	if [ "$INSTALL_SBL_LIB" -eq 1 ]; then
+		# Removed, will come from SBL (its patched copy)
 		rm $1/include/sl_def.h
 	fi
 
 else
 	echo "$(tput setaf 1)No SGL libraries will be built$(tput sgr 0)"
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

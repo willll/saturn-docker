@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
 if [ $INSTALL_SRL_LIB -eq 1 ]; then
 
 	if [ ! -d $SATURN_SRL ]; then
@@ -17,10 +13,6 @@ if [ $INSTALL_SRL_LIB -eq 1 ]; then
 	./tools/scripts/getiso2raw.sh "v0.2.2"
 	popd
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0

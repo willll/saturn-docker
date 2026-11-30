@@ -1,11 +1,7 @@
 #!/bin/bash
 set -e
 
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set -x
-fi
-
-if [ "${INSTALL_SGL_SAMPLES:-0}" -eq 1 ]; then
+if [ "$INSTALL_SGL_LIB" -eq 1 ] && [ "$INSTALL_SGL_SAMPLES" -eq 1 ]; then
 
 	if [ ! -d $SATURN_TMP ]; then
 		echo "Temporary directory not found"
@@ -69,10 +65,6 @@ if [ "${INSTALL_SGL_SAMPLES:-0}" -eq 1 ]; then
 else
 	echo "$(tput setaf 1)No SGL samples will be built$(tput sgr 0)"
 
-fi
-
-if [ "${DOCKER_BUILDKIT:-}" == "1" ]; then
-	set +x
 fi
 
 exit 0
