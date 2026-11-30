@@ -8,6 +8,7 @@ services:
         ssh_pub_key: "${SSH_PUB_KEY:-}"
     cpus: 4
     ports:
-      - "${SSH_PORT:-2222}:22"
+      # localhost only: the image allows root/root over SSH
+      - "127.0.0.1:${SSH_PORT:-2222}:22"
     command: /bin/bash
     tty: true
