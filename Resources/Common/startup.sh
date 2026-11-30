@@ -1,9 +1,11 @@
 #!/bin/bash
 set -e
 
-# Start SSHD, if root
+# Start SSHD, if root; not when the command is sshd itself (the default): the second one could not bind port 22
 if [[ "$EUID" == 0 ]]; then
-    service ssh restart
+    if [[ "${1##*/}" != sshd ]]; then
+        service ssh restart
+    fi
 else
     echo "Not running as root, skipping SSHD start"
 fi
