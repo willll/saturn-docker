@@ -3,7 +3,8 @@ services:
     build:
       context: .
       args:
-        MAKEFLAGS_ARG: "-j 4"
+        GCC_VERSION_ARG: "${GCC_VERSION_ARG:-14.4.0}"
+        MAKEFLAGS_ARG: "${MAKEFLAGS_ARG:--j 4}"
         NCPU: "4"
         ssh_pub_key: "${SSH_PUB_KEY:-}"
     cpus: 4

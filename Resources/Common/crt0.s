@@ -13,11 +13,11 @@ ssStart:
 	mov.l	bss_end, r1
 	mov		#0, r2
 ssBSSClear:
-	cmp/ge	r0, r1
+	cmp/hs	r1, r0
 	bt		ssBSSEnd
-	add		#1, r0
 	mov.b	r2, @r0
 	bra		ssBSSClear
+	add		#1, r0	! Delay slot: runs before the branch
 ssBSSEnd:
 	mov.l	stack_ptr, r15	! The the stack pointer (0x06004000 - 0x06003FFF)
 	mov.l	main_ptr, r0	! Go to main( )

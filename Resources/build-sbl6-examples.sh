@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-if [ $INSTALL_SBL_EXAMPLES -eq 1 ]; then
+if [ $INSTALL_SBL_LIB -eq 1 ] && [ $INSTALL_SBL_EXAMPLES -eq 1 ]; then
 
 	if [ ! -d $SATURN_TMP/examples ]; then
 		echo "$SATURN_TMP/examples does not exist !"

@@ -21,7 +21,8 @@ fi
 #
 # build schily-tools
 #
-git clone --depth 1 https://github.com/willll/schily-tools.git "$SATURN_TMP/tmp"
+git clone https://github.com/willll/schily-tools.git "$SATURN_TMP/tmp"
+git -C "$SATURN_TMP/tmp" checkout 0678d3e619262031978594a816526c7be48ee277
 
 make -f "$SATURN_TMP/tmp/Makefile" -C "$SATURN_TMP/tmp" LINKMODE=static ${MAKEFLAGS:-} && \
 make -f "$SATURN_TMP/tmp/Makefile" -C "$SATURN_TMP/tmp" \

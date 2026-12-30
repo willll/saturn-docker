@@ -28,4 +28,5 @@ set(MAKE_CMD $ENV{SATURN_CD}/create_cd.sh
 
 install(CODE "execute_process(COMMAND
                                 ${MAKE_CMD}
-                                WORKING_DIRECTORY ${CMAKE_INSTALL_PREFIX}/${INSTALL_DESTINATION}/${TARGET_PATH}/CD)" )
+                                WORKING_DIRECTORY ${CMAKE_INSTALL_PREFIX}/${INSTALL_DESTINATION}/${TARGET_PATH}/CD
+                                COMMAND_ERROR_IS_FATAL ANY)" )
