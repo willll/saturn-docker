@@ -18,7 +18,16 @@ if [ $INSTALL_SRL_LIB -eq 1 ]; then
 	# build Samples
 	#
 	# SRL's shared.mk deletes and relinks objects in one pass, so a parallel make races
-	MAKEFLAGS=-j1 ./buildall.bat
+	# Not buildall.bat: it only reports the result of the last sample
+	export MAKEFLAGS=-j1
+	for sample in */; do
+		echo "BUILDING $sample"
+		(cd "$sample" && ./compile.bat release) && continue
+		# Does not compile with SRL 0.9.2: its Fxp has no matching Clamp()
+		[ "$SRL_LIB_TAG/$sample" = "0.9.2/VDP2 - ColorCalc/" ] || exit 1
+	done
+
+	rm -rf "$SATURN_SRL/.git"
 
 else
 	echo "$(tput setaf 1)No SRL library will be built$(tput sgr 0)"

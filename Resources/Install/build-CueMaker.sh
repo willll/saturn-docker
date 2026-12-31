@@ -46,7 +46,7 @@ cmake -S "$SATURN_TMP/tmp/" \
 			-DCMAKE_INSTALL_PREFIX="$SATURN_CD"
 
 make -f "$SATURN_TMP/bin/Makefile" \
-			-C "$SATURN_TMP/bin/" ${MAKEFLAGS:-} && \
+			-C "$SATURN_TMP/bin/" ${MAKEFLAGS:-}
 make -f "$SATURN_TMP/bin/Makefile" \
 			-C "$SATURN_TMP/bin/" install ${MAKEFLAGS:-}
 

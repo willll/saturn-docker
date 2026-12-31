@@ -55,7 +55,7 @@ To build the Docker image:
 docker build -t saturn-docker . --file ./Dockerfile
 ```
 
-To check a built image (the container stays up, a program links, `crt0.s` boots in Mednafen, the sample disc images exist, `sgl.h` compiles):
+To check a built image (the container stays up, SSH answers, a program links, `crt0.s` boots in Mednafen, the samples of each library exist, `sgl.h` compiles):
 ```bash
 ./test.sh saturn-docker
 ```

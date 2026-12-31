@@ -7,7 +7,7 @@ SECTIONS {
 	}
 	.text ALIGN( 0x20 ) :
 	{
-		*( .text )
+		*( .text .text.* )
 		*( .strings )
 		__etext = .;
 	}
@@ -28,17 +28,17 @@ SECTIONS {
 	}
 	.data ALIGN( 0x10 ):
 	{
-		*( .data )
+		*( .data .data.* )
 		__edata = .;
 	}
 	.rodate ALIGN( 0x10 ):
 	{
-		*( .rodata )
+		*( .rodata .rodata.* )
 	}
 	.bss ALIGN( 0x10 ) ( NOLOAD ):
 	{
 		__bss_start = .;
-		*( .bss )
+		*( .bss .bss.* )
 		*( COMMON )
 		__bss_end = .;
 	}

@@ -24,7 +24,7 @@ target_link_options(TexturedSprite.elf PUBLIC
     "SHELL:-Xlinker -Map -Xlinker ${CMAKE_CURRENT_BINARY_DIR}/${OUTPUT_NAME}.map"
     "SHELL:-Xlinker --strip-debug"
     "SHELL:-m2 -nostartfiles"
-    "SHELL:-T${CMAKE_CURRENT_SOURCE_DIR}/Source/Saturn.lnk"
+    "SHELL:-T${SATURN_COMMON}/Saturn.lnk"
 )
 
 add_custom_target(run_TexturedSprite ALL DEPENDS TexturedSprite.elf TexturedSprite.bin)

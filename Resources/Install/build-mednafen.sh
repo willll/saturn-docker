@@ -39,4 +39,8 @@ sha256sum -c - <<EOF
 dcfef4b99605f872b6c3b6d05c045385cdea3d1b702906a0ed930df7bcb7deac  $SATURN_MEDNAFEN/firmware/sega_101.bin
 EOF
 
+# For docker run --user: gdown makes files only their owner can read, and Mednafen writes in its folder
+chmod -R a+rX "$SATURN_MEDNAFEN"
+chmod a+w "$SATURN_MEDNAFEN"
+
 exit 0

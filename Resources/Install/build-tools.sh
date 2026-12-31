@@ -24,9 +24,8 @@ bash "$SCRIPT_DIR/build-Boost.sh" "boost-1.92.0"
 
 # Install gdown https://pypi.org/project/gdown/
 if ! command -v gdown >/dev/null 2>&1; then
-	pipx install gdown
-	echo -e '#!/bin/bash\npipx run gdown "$@"' > /usr/bin/gdown
-	chmod +x /usr/bin/gdown
+	run_as_user "pipx install gdown==7.0.1"
+	ln -s "$HOME/.local/bin/gdown" /usr/bin/gdown
 fi
 
 # Install CueMaker 1.0

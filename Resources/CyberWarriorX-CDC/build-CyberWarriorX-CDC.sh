@@ -33,8 +33,8 @@ if [ $INSTALL_CYBERWARRIORX_CDC_LIB -eq 1 ]; then
 	cmake -S $1/ -B $SATURN_TMP/cdcrepv100rc1/bin/ \
 			-DCMAKE_TOOLCHAIN_FILE=$SATURN_CMAKE/sega_saturn.cmake \
 			-DCMAKE_INSTALL_PREFIX=$1/
-	make -f $SATURN_TMP/cdcrepv100rc1/bin/Makefile -C $SATURN_TMP/cdcrepv100rc1/bin/ VERBOSE=1 && \
-	 		make -f $SATURN_TMP/cdcrepv100rc1/bin/Makefile -C $SATURN_TMP/cdcrepv100rc1/bin/ install
+	make -f $SATURN_TMP/cdcrepv100rc1/bin/Makefile -C $SATURN_TMP/cdcrepv100rc1/bin/ VERBOSE=1
+	make -f $SATURN_TMP/cdcrepv100rc1/bin/Makefile -C $SATURN_TMP/cdcrepv100rc1/bin/ install
 
 else
 	echo "$(tput setaf 1)No CyberWarriorX-CDC libraries will be built$(tput sgr 0)"
