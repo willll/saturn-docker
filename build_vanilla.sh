@@ -30,7 +30,13 @@ docker build --no-cache \
 
 # Publish to Dpcker hub
 if [[ -n "$2" ]] && [[ "PUSH" == "$2" ]]; then
-  docker push willll/saturn-docker:gcc_$1_vanilla || exit 1
+  # Retry: a network timeout must not waste the build
+  for attempt in 1 2 3; do
+    docker push willll/saturn-docker:gcc_$1_vanilla && exit 0
+    [[ $attempt -eq 3 ]] || sleep 30
+  done
+  echo "FAIL: could not push. The image is built and tested: docker push willll/saturn-docker:gcc_$1_vanilla"
+  exit 1
 fi
 
 exit 0

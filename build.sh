@@ -14,7 +14,7 @@ fi
 
 # Build the container
 docker build --no-cache --progress=plain \
-              --build-arg MAKEFLAGS_ARG="$MAKEFLAGS" \
+              --build-arg MAKEFLAGS_ARG="${MAKEFLAGS:--j $(nproc)}" \
               "${SRL_ARG[@]}" \
               --build-arg GCC_VERSION_ARG=$1 \
               -t willll/saturn-docker:gcc_$1 . --file ./Dockerfile || exit 1
@@ -23,7 +23,13 @@ docker build --no-cache --progress=plain \
 
 # Publish to Dpcker hub
 if [[ -n "$2" ]] && [[ "PUSH" == "$2" ]]; then
-  docker push willll/saturn-docker:gcc_$1 || exit 1
+  # Retry: a network timeout must not waste the build
+  for attempt in 1 2 3; do
+    docker push willll/saturn-docker:gcc_$1 && exit 0
+    [[ $attempt -eq 3 ]] || sleep 30
+  done
+  echo "FAIL: could not push. The image is built and tested: docker push willll/saturn-docker:gcc_$1"
+  exit 1
 fi
 
 exit 0

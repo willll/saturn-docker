@@ -81,7 +81,7 @@ Build you own image from github :
 That does not apply if you are running docker on your computer, but for people using remote servers.
 
 + The container's SSH port is only open on the server, so forward it first and leave this running : ssh -N -L 2222:127.0.0.1:2222 root@192.168.1.161
-+ Share using sshfs (https://code.visualstudio.com/docs/remote/troubleshooting#_using-sshfs-to-access-files-on-your-remote-host) : sudo sshfs -o allow_other root@127.0.0.1:/saturn /tmp/saturn/ -p 2222
++ Share using sshfs (https://code.visualstudio.com/docs/remote/troubleshooting#_using-sshfs-to-access-files-on-your-remote-host) : sudo sshfs -o allow_other root@127.0.0.1:/saturn /tmp/saturn/ -p 2222 (if the host key changed: sudo ssh-keygen -R '[127.0.0.1]:2222')
 + Note : This command will map the directory /saturn of the container on the server 192.168.1.161, through the forwarded port 2222, to the local folder /tmp/saturn/
 + Note2 : Default SSH credentials for SSH are root/root
 

@@ -84,7 +84,8 @@ RUN userdel -r ubuntu \
     && chown -R $UNAME:$UNAME /home/$UNAME /opt /etc/environment /tmp \
     && echo 'root:root' | chpasswd
 RUN apt-get update \
-    && apt-get install -y locales
+    && apt-get install -y locales \
+    && rm -r /var/lib/apt/lists/*
 
 # Set System Locales
 RUN sed -i 's/^# \?en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
@@ -312,7 +313,8 @@ COPY --chown=$UNAME:$UNAME Resources/dl-sgl302.sh $SATURN_TMP
 COPY --chown=$UNAME:$UNAME Resources/build-sgl302.sh $SATURN_TMP
 COPY --chown=$UNAME:$UNAME Resources/sgl302.patch $SATURN_TMP
 RUN $SATURN_TMP/dl-sgl302.sh \
-    && $SATURN_TMP/build-sgl302.sh $SATURN_SGL
+    && $SATURN_TMP/build-sgl302.sh $SATURN_SGL \
+    && rm -f "${SATURN_TMP:?}"/*.zip
 
 FROM sgl AS sbl
 
@@ -323,41 +325,26 @@ FROM sgl AS sbl
 ARG INSTALL_SBL_SAMPLES=1
 ARG INSTALL_SBL_EXAMPLES=1
 
-# Download SBL 6.01
 ENV SEGALIB=${SATURN_SBL}/segalib
 ENV SEGASMP=${SATURN_SBL}/segasmp
 
-COPY --chown=$UNAME:$UNAME Resources/dl-sbl6.sh $SATURN_TMP
-RUN $SATURN_TMP/dl-sbl6.sh
-
 COPY --chown=$UNAME:$UNAME Resources/sbl6/segalib $SATURN_TMP/sbl6_/segalib
 COPY --chown=$UNAME:$UNAME Resources/sbl6/segasmp $SATURN_TMP/sbl6_/segasmp
-COPY --chown=$UNAME:$UNAME Resources/build-sbl6-lib.sh $SATURN_TMP
-COPY --chown=$UNAME:$UNAME Resources/build-sbl6-samples.sh $SATURN_TMP
-COPY --chown=$UNAME:$UNAME Resources/sbl6.patch $SATURN_TMP
-RUN $SATURN_TMP/build-sbl6-lib.sh \
-    && $SATURN_TMP/build-sbl6-samples.sh
+COPY --chown=$UNAME:$UNAME Resources/dl-sbl6.sh Resources/build-sbl6-lib.sh \
+    Resources/build-sbl6-samples.sh Resources/sbl6.patch $SATURN_TMP/
+# Clean up in the same layer: a later one would not make the image smaller
+RUN $SATURN_TMP/dl-sbl6.sh \
+    && $SATURN_TMP/build-sbl6-lib.sh \
+    && $SATURN_TMP/build-sbl6-samples.sh \
+    && rm -rf "${SATURN_TMP:?}"/*sbl6*
 
-# Download SBL 6.01 examples
-COPY --chown=$UNAME:$UNAME Resources/dl-sbl6-examples.sh $SATURN_TMP
-RUN $SATURN_TMP/dl-sbl6-examples.sh
+# SBL 6.01 examples
 COPY --chown=$UNAME:$UNAME Resources/sbl6/examples $SATURN_TMP/sbl6_/examples
-COPY --chown=$UNAME:$UNAME Resources/build-sbl6-examples.sh $SATURN_TMP
-COPY --chown=$UNAME:$UNAME Resources/sbl6_examples.patch $SATURN_TMP
-RUN $SATURN_TMP/build-sbl6-examples.sh \
-    && true
-USER root
-RUN rm -rf "${SATURN_TMP:?}/sbl6_" \
-    "${SATURN_TMP:?}/sbl6.zip" \
-    "${SATURN_TMP:?}/examples.zip" \
-    "${SATURN_TMP:?}/build-sbl6-lib.sh" \
-    "${SATURN_TMP:?}/build-sbl6-samples.sh" \
-    "${SATURN_TMP:?}/build-sbl6-examples.sh" \
-    "${SATURN_TMP:?}/sbl6.patch" \
-    "${SATURN_TMP:?}/sbl6_examples.patch" \
-    "${SATURN_TMP:?}/dl-sbl6.sh" \
-    "${SATURN_TMP:?}/dl-sbl6-examples.sh"
-USER $UNAME
+COPY --chown=$UNAME:$UNAME Resources/dl-sbl6-examples.sh Resources/build-sbl6-examples.sh \
+    Resources/sbl6_examples.patch $SATURN_TMP/
+RUN $SATURN_TMP/dl-sbl6-examples.sh \
+    && $SATURN_TMP/build-sbl6-examples.sh \
+    && rm -rf "${SATURN_TMP:?}"/*sbl6* "${SATURN_TMP:?}"/examples*
 
 #
 # Install SGL samples
@@ -365,7 +352,8 @@ USER $UNAME
 
 COPY --chown=$UNAME:$UNAME Resources/sgl $SATURN_TMP/sgl_
 COPY --chown=$UNAME:$UNAME Resources/build-sgl302-samples.sh $SATURN_TMP
-RUN $SATURN_TMP/build-sgl302-samples.sh $SATURN_SGL
+RUN $SATURN_TMP/build-sgl302-samples.sh $SATURN_SGL \
+    && rm -rf "${SATURN_TMP:?}/"*
 
 FROM sbl AS sbl63
 
@@ -498,6 +486,11 @@ FROM srl AS end
 
 # MAKEFLAGS_ARG is for building the image: parallel make breaks some projects (SRL, Yaul examples)
 ENV MAKEFLAGS=
+
+# test.sh reads these to know which samples must be there
+ENV INSTALL_SGL_LIB=$INSTALL_SGL_LIB INSTALL_SGL_SAMPLES=$INSTALL_SGL_SAMPLES \
+    INSTALL_SBL_LIB=$INSTALL_SBL_LIB INSTALL_SBL_SAMPLES=$INSTALL_SBL_SAMPLES \
+    INSTALL_SBL_EXAMPLES=$INSTALL_SBL_EXAMPLES
 
 # Set Volume and Workdir
 VOLUME /saturn

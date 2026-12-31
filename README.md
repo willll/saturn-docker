@@ -55,7 +55,7 @@ To build the Docker image:
 docker build -t saturn-docker . --file ./Dockerfile
 ```
 
-To check a built image (the container stays up, a program links, the sample disc images exist, `sgl.h` compiles):
+To check a built image (the container stays up, a program links, `crt0.s` boots in Mednafen, the sample disc images exist, `sgl.h` compiles):
 ```bash
 ./test.sh saturn-docker
 ```
@@ -183,6 +183,8 @@ To mount the container with SSHFS:
 mkdir -p ~/saturn-sshfs
 sudo sshfs -o allow_other root@127.0.0.1:/saturn ~/saturn-sshfs/ -p 2222
 ```
+`sudo` makes `sshfs` use root's list of known hosts: if the host key changed, forget the old one with `sudo ssh-keygen -R '[127.0.0.1]:2222'`.
+
 If the container runs on a remote server (here `192.168.1.161`), its SSH port is only open on that server. Forward it first, and leave this running while you use the mount:
 ```bash
 ssh -N -L 2222:127.0.0.1:2222 root@192.168.1.161
@@ -322,9 +324,9 @@ These install SBL **6.3** in `$SATURN_SBL63` (`/opt/saturn/sbl63`), next to SBL 
 - [x] GCC 14.2.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_14.2.0
 - [x] GCC 14.3.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_14.3.0
 - [x] GCC 14.4.0 for SH2 **(Default)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_14.4.0
-- [ ] GCC 15.2.0 for SH2 **(Not tested)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_15.2.0
-- [ ] GCC 15.3.0 for SH2 **(Not tested)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_15.3.0
-- [ ] GCC 16.2.0 for SH2 **(Not tested)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_16.2.0
+- [x] GCC 15.2.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_15.2.0
+- [x] GCC 15.3.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_15.3.0
+- [x] GCC 16.2.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_16.2.0
 - [ ] GDB for SH2 **(Not tested yet)**
 - [x] GDB Multiarch
 - [x] GCC 14.4.0 for M68K : https://github.com/willll/Saturn-SDK-GCC-M68K
