@@ -37,6 +37,7 @@ The 2024 tags (12.2.0, 12.3.0 and 13.2.0) are older images, and their toolchain 
 | `gcc_14.4.0` | 14.4.0 | Default version of the Dockerfile |
 | `gcc_14.3.0` | 14.3.0 | |
 | `gcc_14.2.0` | 14.2.0 | |
+| `gcc_14.2.0_vanilla` | 14.2.0 | Compiler and tools only: no SGL, SBL, Jo Engine, Yaul, SRL or samples |
 | `gcc_13.3.0` | 13.3.0 | |
 | `gcc_13.2.0` | 13.2.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_12.3.0` | 12.3.0 | Deprecated, no longer updated (last built 2024-07) |
