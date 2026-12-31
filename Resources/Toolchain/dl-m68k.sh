@@ -3,9 +3,10 @@ set -e
 
 if [ $INSTALL_M68K_GCC -eq 1 ]; then
 
-	#git clone --depth 1 --branch gcc_$GCC_VERSION \
-	git clone --depth 1 --branch main \
-	    https://github.com/willll/Saturn-SDK-GCC-M68K.git "$BUILD_FOLDER"
+	# Fetch only the pinned commit: the history is large
+	git init "$BUILD_FOLDER"
+	git -C "$BUILD_FOLDER" fetch --depth 1 https://github.com/willll/Saturn-SDK-GCC-M68K.git 2fcff812130825b5deef9d6b47f3c4e6b8cc1d9f
+	git -C "$BUILD_FOLDER" checkout FETCH_HEAD
 
 	chmod 777 "$BUILD_FOLDER"/*.sh
 

@@ -55,7 +55,7 @@ To build the Docker image:
 docker build -t saturn-docker . --file ./Dockerfile
 ```
 
-To check a built image (the container stays up, `sgl.h` compiles):
+To check a built image (the container stays up, a program links, the sample disc images exist, `sgl.h` compiles):
 ```bash
 ./test.sh saturn-docker
 ```
@@ -72,6 +72,8 @@ docker run -it -p 127.0.0.1:2222:22 --rm -v $(pwd):/saturn saturn-docker /bin/ba
 ```
 Keep `127.0.0.1:`: root's password is `root`, and plain `-p 2222:22` opens SSH on every network interface.
 
+Each new container makes its own SSH host key. If `ssh` then says the host key changed, forget the old one: `ssh-keygen -R '[127.0.0.1]:2222'`.
+
 To run the container as the current user (without SSH):
 ```bash
 docker run -it --rm --user $(id -u):$(id -g) -v $(pwd):/saturn saturn-docker /bin/bash
@@ -82,15 +84,8 @@ To map a device from the host to the container, you can use the `--device` flag 
 ```bash
 docker run -it --rm --device=/dev/ttyUSB0:/dev/ttyUSB0 -v $(pwd):/saturn saturn-docker /bin/bash
 ```
-Alternatively, you can modify the `compose.yaml` to include the device mapping:
+Alternatively, add the device to the `build-saturn` service in `compose.yaml`, and keep its other lines:
 ```yaml
-services:
-  build-saturn:
-    build: .
-    ports:
-      - "127.0.0.1:${SSH_PORT:-2222}:22"
-    command: /bin/bash
-    tty: true
     devices:
       - "/dev/ttyUSB0:/dev/ttyUSB0"
 ```
@@ -98,7 +93,7 @@ services:
 For dynamic device access (when device paths change), you can allow a class of devices with `--device-cgroup-rule`. For example, allow all USB serial (`ttyUSB*`) devices (major 188), and give access rights to /dev/bus/usb (major 189):
 ```bash
 docker run -it --rm \
-  --device-cgroup-rule='c 188:0 rmw' \
+  --device-cgroup-rule='c 188:* rmw' \
   --device-cgroup-rule='c 189:* rmw' \
   -v /dev/bus/usb:/dev/bus/usb \
   -v /dev:/dev \
@@ -111,7 +106,7 @@ For IDE integration, refer to:
 - [VSCode Setup](Documentation/VisualIdiot.md)
 
 ### Change GCC Version for SH2
-The default GCC version is **14.3.0**. To change it, use the `--build-arg GCC_VERSION_ARG` parameter during the build process.
+The default GCC version is **14.4.0**. To change it, use the `--build-arg GCC_VERSION_ARG` parameter during the build process.
 
 #### Available GCC Versions
 - **16.2.0**
@@ -119,31 +114,34 @@ The default GCC version is **14.3.0**. To change it, use the `--build-arg GCC_VE
 - **15.3.0**
 - **15.2.0**
 - ~~**15.1.0**~~ (deprecated)
-- **14.3.0** (default)
+- **14.4.0** (default)
+- **14.3.0**
 - **14.2.0** 
-- ~~**14.1.0**~~ (deprecated)
+- ~~**14.1.0**~~ (deprecated: use `GCC_VERSION_ARG=14.1.0_deprecated`)
 - **13.3.0**
-- ~~**13.2.0**~~ (deprecated)
+- ~~**13.2.0**~~ (deprecated: use `GCC_VERSION_ARG=13.2.0_deprecated`)
 - **12.4.0**
-- ~~**12.3.0**~~ (deprecated)
-- ~~**12.2.0**~~ (deprecated)
+- ~~**12.3.0**~~ (deprecated: use `GCC_VERSION_ARG=12.3.0_deprecated`)
+- ~~**12.2.0**~~ (deprecated: use `GCC_VERSION_ARG=12.2.0_deprecated`)
 - **11.5.0**
-- ~~**11.3.0**~~ (deprecated)
+- ~~**11.3.0**~~ (deprecated: use `GCC_VERSION_ARG=11.3.0_deprecated`)
 - **10.4.0**
 - **9.5.0**
 - **8.4.0**
 - **4.9.4**
 - **2.95.3** (the Saturn-era GCC: C and C++, no C++ standard library)
 
+SRL needs GCC 11 or newer: for an older version, add `--build-arg INSTALL_SRL_LIB=0` (`build.sh` does it for you).
+
 #### Example
 ```bash
-docker build --build-arg GCC_VERSION_ARG=14.3.0 -t saturn-docker . --file ./Dockerfile
+docker build --build-arg GCC_VERSION_ARG=14.4.0 -t saturn-docker . --file ./Dockerfile
 ```
 
 #### Advanced Build Examples
 ```bash
 docker build \
-  --build-arg GCC_VERSION_ARG=14.3.0 \
+  --build-arg GCC_VERSION_ARG=14.4.0 \
   --build-arg INSTALL_SATURNSDK_SAMPLES=0 \
   --build-arg INSTALL_JO_ENGINE_LIB=0 \
   --build-arg INSTALL_JO_ENGINE_SAMPLES=0 \
@@ -154,6 +152,9 @@ docker build \
   --build-arg INSTALL_SBL_EXAMPLES=0 \
   --build-arg INSTALL_SGL_LIB=0 \
   --build-arg INSTALL_SGL_SAMPLES=0 \
+  --build-arg INSTALL_SBL63_LIB=0 \
+  --build-arg INSTALL_SBL63_SAMPLES=0 \
+  --build-arg INSTALL_SRL_LIB=0 \
   -t saturn-docker . --file ./Dockerfile
 ```
 
@@ -179,7 +180,8 @@ Explore the images on Docker Hub: [Saturn Docker Tags](https://hub.docker.com/r/
 ### Mount with SSHFS
 To mount the container with SSHFS:
 ```bash
-sudo sshfs -o allow_other root@127.0.0.1:/saturn /home/will/tmp/sshfs/ -p 2222
+mkdir -p ~/saturn-sshfs
+sudo sshfs -o allow_other root@127.0.0.1:/saturn ~/saturn-sshfs/ -p 2222
 ```
 If the container runs on a remote server (here `192.168.1.161`), its SSH port is only open on that server. Forward it first, and leave this running while you use the mount:
 ```bash
@@ -188,7 +190,7 @@ ssh -N -L 2222:127.0.0.1:2222 root@192.168.1.161
 
 ### Copy Your SSH Key into the Container
 ```bash
-docker build --build-arg ssh_pub_key="$(cat ~/.ssh/host_ca.pub)" --squash -t saturn-docker . --file ./Dockerfile
+docker build --build-arg ssh_pub_key="$(cat ~/.ssh/id_ed25519.pub)" -t saturn-docker . --file ./Dockerfile
 ```
 
 ---
@@ -235,9 +237,9 @@ docker build --build-arg ssh_pub_key="$(cat ~/.ssh/host_ca.pub)" --squash -t sat
 
 | Variable           | Default Value | Description                         |
 |---------------------|---------------|-------------------------------------|
-| `MAKEFLAGS_ARG`     | "-j 1"        | Extra parameters for `make`         |
-| `GCC_VERSION_ARG`   | 14.3.0        | GCC version                        |
-| `NCPU`              | 1             | Number of CPUs for GCC build        |
+| `MAKEFLAGS_ARG`     | "-j 1"        | Extra parameters for `make`: `"-j 8"` builds GCC and the libraries with 8 jobs |
+| `GCC_VERSION_ARG`   | 14.4.0        | GCC version                        |
+| `NCPU`              | 1             | Number of jobs to build automake only: for GCC, use `MAKEFLAGS_ARG` |
 | `BUILD_TYPE_ARG`    | Release       | Build type (Release/Debug)          |
 
 #### GCC(M68K) build variables
@@ -251,7 +253,7 @@ docker build --build-arg ssh_pub_key="$(cat ~/.ssh/host_ca.pub)" --squash -t sat
 | Variable             | Default Value | Description             |
 |-----------------------|---------------|-------------------------|
 | `INSTALL_SGL_LIB`     | 1             | 0 to disable SGL library |
-| `INSTALL_SGL_SAMPLES` | 1             | 0 to disable SGL samples |
+| `INSTALL_SGL_SAMPLES` | 1             | 0 to disable SGL samples (needs `INSTALL_SGL_LIB=1` and `INSTALL_SBL_LIB=1`) |
 
 #### SBL variables
 
@@ -260,8 +262,8 @@ These install SBL **6.01** in `$SATURN_SBL` (`/opt/saturn/sbl`).
 | Variable               | Default Value | Description       |
 |-------------------------|---------------|-------------------|
 | `INSTALL_SBL_LIB`      | 1             | 0 to disable      |
-| `INSTALL_SBL_SAMPLES`  | 1             | 0 to disable      |
-| `INSTALL_SBL_EXAMPLES` | 1             | 0 to disable      |
+| `INSTALL_SBL_SAMPLES`  | 1             | 0 to disable (needs `INSTALL_SBL_LIB=1`) |
+| `INSTALL_SBL_EXAMPLES` | 1             | 0 to disable (needs `INSTALL_SBL_LIB=1`) |
 
 #### SBL 6.3 variables
 
@@ -309,8 +311,8 @@ These install SBL **6.3** in `$SATURN_SBL63` (`/opt/saturn/sbl63`), next to SBL 
 | `INSTALL_CYBERWARRIORX_CDC_LIB` | 0             | 1 to enable       |
 
 ### Tools
-- [?] GCC 2.95.3 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_2.95.3
-- [?] GCC 4.9.4 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_4.9.4
+- [ ] GCC 2.95.3 for SH2 **(Not tested)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_2.95.3
+- [ ] GCC 4.9.4 for SH2 **(Not tested)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_4.9.4
 - [x] GCC 8.4.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_8.4.0
 - [x] GCC 9.5.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_9.5.0
 - [x] GCC 10.4.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_10.4.0
@@ -318,17 +320,18 @@ These install SBL **6.3** in `$SATURN_SBL63` (`/opt/saturn/sbl63`), next to SBL 
 - [x] GCC 12.4.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_12.4.0
 - [x] GCC 13.3.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_13.3.0
 - [x] GCC 14.2.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_14.2.0
-- [x] GCC 14.3.0 for SH2 **(Default)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_14.3.0
-- [?] GCC 15.2.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_15.2.0
-- [?] GCC 15.3.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_15.3.0
-- [?] GCC 16.2.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_16.2.0
+- [x] GCC 14.3.0 for SH2 : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_14.3.0
+- [x] GCC 14.4.0 for SH2 **(Default)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_14.4.0
+- [ ] GCC 15.2.0 for SH2 **(Not tested)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_15.2.0
+- [ ] GCC 15.3.0 for SH2 **(Not tested)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_15.3.0
+- [ ] GCC 16.2.0 for SH2 **(Not tested)** : https://github.com/willll/Saturn-SDK-GCC-SH2/tree/gcc_16.2.0
 - [ ] GDB for SH2 **(Not tested yet)**
 - [x] GDB Multiarch
-- [x] GCC 14.3.0 for M68K : https://github.com/willll/Saturn-SDK-GCC-M68K
+- [x] GCC 14.4.0 for M68K : https://github.com/willll/Saturn-SDK-GCC-M68K
 - [x] CMake profile
 - [x] schily-tools : ISO generation tools
 - [x] Saturn-SDK-Tool-IPMaker : IP.BIN generation tool : https://github.com/willll/Saturn-SDK-Tool-IPMaker
-- [x] satcon : Sega Saturn image convertor https://git.sr.ht/~ndiddy/satconv/
+- [x] satconv : Sega Saturn image convertor https://git.sr.ht/~ndiddy/satconv/
 - [x] ftx : https://github.com/willll/ftx
 - [x] Mednafen : Sega Saturn emulator (headless mode supported)
 - [x] scu-dsp-asm : SCU DSP assembler https://github.com/buhman/scu-dsp-asm
@@ -447,7 +450,7 @@ These install SBL **6.3** in `$SATURN_SBL63` (`/opt/saturn/sbl63`), next to SBL 
   - [ ] `man` **(Not tested)**
   - [ ] `mem`
     - [ ] `smpmem0` **(Crash at runtime)**
-    - [?] `smpmem1` **(black screen at runtime)**
+    - [ ] `smpmem1` **(black screen at runtime)**
   - [ ] `mpg`
     - [ ] `smpmpg1`
   - [ ] `pcm`
@@ -917,5 +920,5 @@ SBL 6.2 with the binary-only libraries rebuilt from source, built with the image
 
 ## Misc Notes
 
-- [RetroReversing Guide](https://github.com/RetroReversing/retroReversing/tree/master/pages/sega/saturn)
+- [RetroReversing Guide](https://github.com/RetroReversing/retroReversing/tree/master/pages/consoles/saturn)
 - [Boost Preprocessor Introduction](https://www.boost.org/doc/libs/1_76_0/libs/preprocessor/doc/AppendixA-AnIntroductiontoPreprocessorMetaprogramming.html)

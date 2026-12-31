@@ -9,10 +9,10 @@ Source, Dockerfile and full documentation: **https://github.com/willll/saturn-do
 There is no `latest` tag. Pick a GCC version from the table below.
 
 ```bash
-docker pull willll/saturn-docker:gcc_14.3.0
+docker pull willll/saturn-docker:gcc_14.4.0
 
 # Interactive shell, with the current folder mounted as /saturn
-docker run -it --rm -v "$(pwd)":/saturn willll/saturn-docker:gcc_14.3.0 /bin/bash
+docker run -it --rm -v "$(pwd)":/saturn willll/saturn-docker:gcc_14.4.0 /bin/bash
 ```
 
 Inside the container, the SH-2 compiler is already on `PATH` and `CC`, `CXX`, `AS`, `LD`, `AR`, `OBJCOPY` point at it:
@@ -34,7 +34,8 @@ The 2024 tags (12.2.0, 12.3.0 and 13.2.0) are older images, and their toolchain 
 | `gcc_15.3.0` | 15.3.0 | |
 | `gcc_15.2.0` | 15.2.0 | |
 | `gcc_15.1.0` | 15.1.0 | Deprecated: use `gcc_15.3.0` |
-| `gcc_14.3.0` | 14.3.0 | Default version of the Dockerfile |
+| `gcc_14.4.0` | 14.4.0 | Default version of the Dockerfile |
+| `gcc_14.3.0` | 14.3.0 | |
 | `gcc_14.2.0` | 14.2.0 | |
 | `gcc_13.3.0` | 13.3.0 | |
 | `gcc_13.2.0` | 13.2.0 | Deprecated, no longer updated (last built 2024-07) |
@@ -76,15 +77,17 @@ Everything lives under `/opt/saturn`. The working directory is `/saturn` (a volu
 
 ```bash
 docker run -it --rm --device=/dev/ttyUSB0:/dev/ttyUSB0 \
-  -v "$(pwd)":/saturn willll/saturn-docker:gcc_14.3.0 /bin/bash
+  -v "$(pwd)":/saturn willll/saturn-docker:gcc_14.4.0 /bin/bash
 ```
 
 **Remote development over SSH** (e.g. VS Code Remote-SSH). The SSH server starts only when the container runs as root:
 
 ```bash
-docker run -d -p 127.0.0.1:2222:22 --user root -v "$(pwd)":/saturn willll/saturn-docker:gcc_14.3.0 sleep infinity
+docker run -d -p 127.0.0.1:2222:22 --user root -v "$(pwd)":/saturn willll/saturn-docker:gcc_14.4.0 sleep infinity
 ssh -p 2222 root@localhost
 ```
+
+Each new container makes its own SSH host key. If `ssh` says the host key changed, forget the old one: `ssh-keygen -R '[localhost]:2222'`.
 
 > ⚠️ The image is meant for local development: root's password is `root` and SSH allows password login. Keep `127.0.0.1:` in `-p`, so that only your computer can reach the SSH port: plain `-p 2222:22` opens it on every network interface.
 
@@ -95,7 +98,7 @@ Clone the repository and pick the GCC version and components with build argument
 ```bash
 git clone https://github.com/willll/saturn-docker.git
 cd saturn-docker
-docker build --build-arg GCC_VERSION_ARG=14.3.0 -t saturn-docker .
+docker build --build-arg GCC_VERSION_ARG=14.4.0 -t saturn-docker .
 ```
 
 SRL needs GCC 11 or newer. For an older GCC, switch it off (`build.sh` does this for you):

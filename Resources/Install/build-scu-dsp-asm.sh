@@ -21,7 +21,8 @@ fi
 #
 # build scu-dsp-asm
 #
-git clone --depth 1 https://github.com/buhman/scu-dsp-asm.git "$SATURN_TMP/tmp"
+git clone https://github.com/buhman/scu-dsp-asm.git "$SATURN_TMP/tmp"
+git -C "$SATURN_TMP/tmp" checkout c88a3ec75c9076565cd7ea918708f6f98cfd11f6
 
 make -f "$SATURN_TMP/tmp/Makefile" -C "$SATURN_TMP/tmp" ${MAKEFLAGS:-}
 

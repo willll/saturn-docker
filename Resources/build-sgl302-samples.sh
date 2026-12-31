@@ -1,7 +1,8 @@
 #!/bin/bash
 set -e
 
-if [ "$INSTALL_SGL_LIB" -eq 1 ] && [ "$INSTALL_SGL_SAMPLES" -eq 1 ]; then
+# Six samples link sega_sat.a from SBL
+if [ "$INSTALL_SGL_LIB" -eq 1 ] && [ "$INSTALL_SBL_LIB" -eq 1 ] && [ "$INSTALL_SGL_SAMPLES" -eq 1 ]; then
 
 	if [ ! -d $SATURN_TMP ]; then
 		echo "Temporary directory not found"

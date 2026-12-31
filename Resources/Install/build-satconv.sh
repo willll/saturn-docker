@@ -21,8 +21,8 @@ fi
 #
 # Download
 #
-git clone --depth 1 \
-    https://git.sr.ht/~ndiddy/satconv/ "$SATURN_TMP/tmp"
+git clone https://git.sr.ht/~ndiddy/satconv/ "$SATURN_TMP/tmp"
+git -C "$SATURN_TMP/tmp" checkout df959258cf3e4caac694f83e507817e8820be4e8
 
 #
 # build satconv
