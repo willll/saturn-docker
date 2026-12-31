@@ -38,6 +38,7 @@
      - [Yaul Version 0.3.1](#yaul-version-031)
      - [SRL Version 0.9.2](#srl-version-092)
 4. [Misc Notes](#misc-notes)
+5. [License](#license)
 
 ---
 
@@ -924,3 +925,9 @@ SBL 6.2 with the binary-only libraries rebuilt from source, built with the image
 
 - [RetroReversing Guide](https://github.com/RetroReversing/retroReversing/tree/master/pages/consoles/saturn)
 - [Boost Preprocessor Introduction](https://www.boost.org/doc/libs/1_76_0/libs/preprocessor/doc/AppendixA-AnIntroductiontoPreprocessorMetaprogramming.html)
+
+---
+
+## License
+
+The [license](LICENSE) covers only the original work of this project. SEGA's files (SGL, SBL, their samples and the Saturn BIOS) and the third-party software stay under the copyright and the license of their owners. This project is not affiliated with or endorsed by SEGA.
