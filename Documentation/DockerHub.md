@@ -42,9 +42,9 @@ The 2024 tags (12.2.0, 12.3.0 and 13.2.0) are older images, and their toolchain 
 | `gcc_13.2.0` | 13.2.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_12.3.0` | 12.3.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_12.2.0` | 12.2.0 | Deprecated, no longer updated (last built 2024-07) |
-| `gcc_10.4.0` | 10.4.0 | No SRL (needs GCC 11+) |
-| `gcc_9.5.0`  | 9.5.0  | No SRL (needs GCC 11+) |
-| `gcc_8.4.0`  | 8.4.0  | No SRL (needs GCC 11+) |
+| `gcc_10.4.0` | 10.4.0 | No SRL (needs GCC 13+) |
+| `gcc_9.5.0`  | 9.5.0  | No SRL (needs GCC 13+) |
+| `gcc_8.4.0`  | 8.4.0  | No SRL (needs GCC 13+) |
 
 Deprecated tags stay available but get no fixes; prefer a current tag for new work.
 
@@ -64,7 +64,7 @@ Everything lives under `/opt/saturn`. The working directory is `/saturn` (a volu
 - SaturnSDK samples
 - [Jo Engine](https://www.jo-engine.org/) 2026.5
 - [Yaul](https://github.com/yaul-org/libyaul) 0.3.1, with its examples
-- [SRL — SaturnRingLib](https://github.com/ReyeMe/SaturnRingLib) 0.9.2 (C++23, GCC 11+ tags only)
+- [SRL — SaturnRingLib](https://github.com/ReyeMe/SaturnRingLib) 0.9.2 (C++23, GCC 13+ tags only)
 
 **Tools**
 - CD image tools: mkisofs / xorriso, IPMaker (IP.BIN), CueMaker
@@ -102,7 +102,7 @@ cd saturn-docker
 docker build --build-arg GCC_VERSION_ARG=14.4.0 -t saturn-docker .
 ```
 
-SRL needs GCC 11 or newer. For an older GCC, switch it off (`build.sh` does this for you):
+SRL needs GCC 13 or newer. For an older GCC, switch it off (`build.sh` does this for you):
 
 ```bash
 docker build --build-arg GCC_VERSION_ARG=10.4.0 --build-arg INSTALL_SRL_LIB=0 -t saturn-docker .

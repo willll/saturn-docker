@@ -132,7 +132,7 @@ The default GCC version is **14.4.0**. To change it, use the `--build-arg GCC_VE
 - **4.9.4**
 - **2.95.3** (the Saturn-era GCC: C and C++, no C++ standard library)
 
-SRL needs GCC 11 or newer: for an older version, add `--build-arg INSTALL_SRL_LIB=0` (`build.sh` does it for you).
+SRL needs GCC 13 or newer: for an older version, add `--build-arg INSTALL_SRL_LIB=0` (`build.sh` does it for you).
 
 #### Example
 ```bash
@@ -161,6 +161,7 @@ docker build \
 
 ```bash
 docker build  --build-arg GCC_VERSION_ARG=12.4.0 \
+  --build-arg INSTALL_SRL_LIB=0 \
   --build-arg INSTALL_SATURNSDK_SAMPLES=1 \
   --build-arg INSTALL_JO_ENGINE_LIB=1 \
   --build-arg INSTALL_JO_ENGINE_SAMPLES=1 \
@@ -304,7 +305,7 @@ These install SBL **6.3** in `$SATURN_SBL63` (`/opt/saturn/sbl63`), next to SBL 
 
 | Variable                 | Default Value | Description       |
 |---------------------------|---------------|-------------------|
-| `INSTALL_SRL_LIB`   | 1             | 0 to disable (SRL needs GCC 11 or newer; `build.sh` disables it for older versions) |
+| `INSTALL_SRL_LIB`   | 1             | 0 to disable (SRL needs GCC 13 or newer; `build.sh` disables it for older versions) |
 | `SRL_LIB_TAG`           | 0.9.2       | Specify the version/tag |
 
 #### CyberwarriorX CDC

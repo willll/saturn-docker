@@ -6,9 +6,9 @@ if [[ $# -eq 0 ]] ; then
     exit 1
 fi
 
-# SRL is built with -std=c++23, which needs GCC 11 or newer
+# The headers of SRL use static_assert(false) in templates, which needs GCC 13 or newer
 SRL_ARG=()
-if [[ ${1%%.*} -lt 11 ]]; then
+if [[ ${1%%.*} -lt 13 ]]; then
   SRL_ARG=(--build-arg INSTALL_SRL_LIB=0)
 fi
 

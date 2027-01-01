@@ -23,8 +23,15 @@ if [ $INSTALL_SRL_LIB -eq 1 ]; then
 	for sample in */; do
 		echo "BUILDING $sample"
 		(cd "$sample" && ./compile.bat release) && continue
-		# Does not compile with SRL 0.9.2: its Fxp has no matching Clamp()
-		[ "$SRL_LIB_TAG/$sample" = "0.9.2/VDP2 - ColorCalc/" ] || exit 1
+		case "$SRL_LIB_TAG/${GCC_VERSION%%.*}/$sample" in
+			# Its Fxp has no matching Clamp()
+			"0.9.2/"*"/VDP2 - ColorCalc/") ;;
+			# Angle(int) calls a consteval constructor: needs GCC 14
+			"0.9.2/13/Sound - CDDA/" | "0.9.2/13/VDP1 - 2D Sprite sphere/" | "0.9.2/13/VDP1 - 3D - "*" teapot/") ;;
+			# Undefined std::__throw_* functions at link time
+			"0.9.2/13/STL/") ;;
+			*) exit 1 ;;
+		esac
 	done
 
 	rm -rf "$SATURN_SRL/.git"
