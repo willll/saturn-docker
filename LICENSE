@@ -22,3 +22,22 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <https://unlicense.org>
+
+---
+
+Scope of this license
+
+The text above covers only the original work of this project: the Dockerfile, the
+build scripts, the CMake files and the documentation written for it.
+
+It does not cover the work of others, which stays under the copyright and the
+license of its owners, in this repository and in the Docker images. In particular:
+
+- SEGA: the SGL and SBL libraries, their samples, documents and data, the SEGA
+  files in Resources/sbl6, the SEGA code quoted in the patches
+  (Resources/*.patch), the documents and pictures in SGL_3.02 and SGL_3.20, and
+  the Saturn BIOS.
+- Third-party software, such as GCC, Mednafen, Jo Engine, Yaul and SRL: see the
+  license of each project.
+
+This project is not affiliated with or endorsed by SEGA.

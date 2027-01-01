@@ -20,6 +20,7 @@ if [[ $INSTALL_YAUL_LIB -eq 1 && $INSTALL_YAUL_SAMPLES -eq 1 ]]; then
 	pushd "$SATURN_YAUL/examples"
   	git checkout $YAUL_EXAMPLES_COMMIT_SHA
   	popd
+	rm -rf "$SATURN_YAUL/examples/.git"
 
 	cd $SATURN_YAUL/examples
 

@@ -54,19 +54,7 @@ target_link_libraries( ${TARGET_NAME}.elf PUBLIC ${SEGALIB}/lib/sega_cdc.a )
 target_link_libraries( ${TARGET_NAME}.elf PUBLIC ${SEGALIB}/lib/sega_per.a )
 target_link_libraries( ${TARGET_NAME}.elf PUBLIC ${SEGALIB}/lib/sega_int.a )
 
-add_custom_target(run_${TARGET_NAME} ALL DEPENDS ${TARGET_NAME}.elf ${TARGET_NAME}.bin IP.BIN)
-
-add_custom_command(OUTPUT ${TARGET_NAME}.bin
-                   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-                   COMMAND ${CMAKE_OBJCOPY}
-                   ARGS -O binary ${TARGET_NAME}.elf ${TARGET_NAME}.bin )
-
-add_custom_command(OUTPUT IP.BIN
-                  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-                  COMMAND $ENV{SATURN_IPMAKER}/IPMaker
-                  ARGS -v -o ${CMAKE_CURRENT_BINARY_DIR}/IP.BIN
-                        -t ${TARGET_NAME} -p 2 )
-
+include(${SATURN_CMAKE}/make_bin.cmake)
 # the 160x160 picture read from the CD
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/tut160.bin
         DESTINATION ${INSTALL_DESTINATION}/${TARGET_PATH}/CD )

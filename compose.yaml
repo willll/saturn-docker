@@ -11,5 +11,8 @@ services:
     ports:
       # localhost only: the image allows root/root over SSH
       - "127.0.0.1:${SSH_PORT:-2222}:22"
+    volumes:
+      # Without a host folder, the files saved in /saturn are lost when the container is removed
+      - "${SATURN_DIR:-.}:/saturn"
     command: /bin/bash
     tty: true

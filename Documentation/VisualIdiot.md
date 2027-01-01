@@ -61,6 +61,7 @@ You can use [Portainer.io](https://www.portainer.io/) to pull content from GitHu
 + Repository Reference: `refs/heads/main`
 + Compose Path: `compose.yaml`
 + Use `portainer.env`: [portainer.env](https://github.com/willll/saturn-docker/blob/main/portainer.env)
++ Add the environment variable `SATURN_DIR`: the full path of the folder of the server to share as `/saturn`
 
 Once done, save, pull & redepoy. A new container shall be added and running once the image is built.
 

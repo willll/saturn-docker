@@ -38,6 +38,7 @@
      - [Yaul Version 0.3.1](#yaul-version-031)
      - [SRL Version 0.9.2](#srl-version-092)
 4. [Misc Notes](#misc-notes)
+5. [License](#license)
 
 ---
 
@@ -55,7 +56,7 @@ To build the Docker image:
 docker build -t saturn-docker . --file ./Dockerfile
 ```
 
-To check a built image (the container stays up, a program links, `crt0.s` boots in Mednafen, the sample disc images exist, `sgl.h` compiles):
+To check a built image (the container stays up, SSH answers, a program links, `crt0.s` boots in Mednafen, the samples of each library exist, `sgl.h` compiles):
 ```bash
 ./test.sh saturn-docker
 ```
@@ -131,7 +132,7 @@ The default GCC version is **14.4.0**. To change it, use the `--build-arg GCC_VE
 - **4.9.4**
 - **2.95.3** (the Saturn-era GCC: C and C++, no C++ standard library)
 
-SRL needs GCC 11 or newer: for an older version, add `--build-arg INSTALL_SRL_LIB=0` (`build.sh` does it for you).
+SRL needs GCC 13 or newer: for an older version, add `--build-arg INSTALL_SRL_LIB=0` (`build.sh` does it for you).
 
 #### Example
 ```bash
@@ -160,6 +161,7 @@ docker build \
 
 ```bash
 docker build  --build-arg GCC_VERSION_ARG=12.4.0 \
+  --build-arg INSTALL_SRL_LIB=0 \
   --build-arg INSTALL_SATURNSDK_SAMPLES=1 \
   --build-arg INSTALL_JO_ENGINE_LIB=1 \
   --build-arg INSTALL_JO_ENGINE_SAMPLES=1 \
@@ -303,7 +305,7 @@ These install SBL **6.3** in `$SATURN_SBL63` (`/opt/saturn/sbl63`), next to SBL 
 
 | Variable                 | Default Value | Description       |
 |---------------------------|---------------|-------------------|
-| `INSTALL_SRL_LIB`   | 1             | 0 to disable (SRL needs GCC 11 or newer; `build.sh` disables it for older versions) |
+| `INSTALL_SRL_LIB`   | 1             | 0 to disable (SRL needs GCC 13 or newer; `build.sh` disables it for older versions) |
 | `SRL_LIB_TAG`           | 0.9.2       | Specify the version/tag |
 
 #### CyberwarriorX CDC
@@ -924,3 +926,9 @@ SBL 6.2 with the binary-only libraries rebuilt from source, built with the image
 
 - [RetroReversing Guide](https://github.com/RetroReversing/retroReversing/tree/master/pages/consoles/saturn)
 - [Boost Preprocessor Introduction](https://www.boost.org/doc/libs/1_76_0/libs/preprocessor/doc/AppendixA-AnIntroductiontoPreprocessorMetaprogramming.html)
+
+---
+
+## License
+
+The [license](LICENSE) covers only the original work of this project. SEGA's files (SGL, SBL, their samples and the Saturn BIOS) and the third-party software stay under the copyright and the license of their owners. This project is not affiliated with or endorsed by SEGA.

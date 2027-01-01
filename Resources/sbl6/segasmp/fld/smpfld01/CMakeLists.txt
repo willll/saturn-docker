@@ -54,7 +54,7 @@ target_link_libraries(${TARGET_NAME}.elf PUBLIC ${SEGALIB}/lib/sega_int.a )
 target_link_libraries(${TARGET_NAME}.elf PUBLIC ${SEGALIB}/lib/sega_csh.a )
 target_link_libraries(${TARGET_NAME}.elf PUBLIC ${SEGALIB}/lib/sega_dma.a )
 
-add_custom_target(run_${TARGET_NAME} ALL DEPENDS ${TARGET_NAME}.elf ${TARGET_NAME}.bin IP.BIN)
+include(${SATURN_CMAKE}/make_bin.cmake)
 
 FetchContent_Declare(
                 saturn_helloworld
@@ -69,17 +69,6 @@ FetchContent_MakeAvailable(saturn_helloworld)
 target_link_options(helloworld.elf PUBLIC "SHELL:--specs=nosys.specs")
 # its -Map is relative (written in the top build folder) but its install looks in its own build folder: the last -Map wins
 target_link_options(helloworld.elf PUBLIC "SHELL:-Xlinker -Map -Xlinker ${saturn_helloworld_BINARY_DIR}/helloworld.map")
-
-add_custom_command(OUTPUT ${TARGET_NAME}.bin
-                   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-                   COMMAND ${CMAKE_OBJCOPY}
-                   ARGS -O binary ${TARGET_NAME}.elf ${TARGET_NAME}.bin )
-
-add_custom_command(OUTPUT IP.BIN
-                  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-                  COMMAND $ENV{SATURN_IPMAKER}/IPMaker
-                  ARGS ${ip_maker_verbose} -o ${CMAKE_CURRENT_BINARY_DIR}/IP.BIN
-                        -t ${TARGET_NAME} -p 2 )
 
 install(FILES ${saturn_helloworld_BINARY_DIR}/IP.BIN
               DESTINATION ${INSTALL_DESTINATION}/${TARGET_PATH}/CD RENAME TEST.BIN )
