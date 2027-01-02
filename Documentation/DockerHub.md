@@ -38,7 +38,7 @@ The 2024 tags (12.2.0, 12.3.0 and 13.2.0) are older images, and their toolchain 
 | `gcc_14.3.0` | 14.3.0 | |
 | `gcc_14.2.0` | 14.2.0 | |
 | `gcc_14.2.0_vanilla` | 14.2.0 | Compiler and tools only: no SGL, SBL, Jo Engine, Yaul, SRL or samples |
-| `gcc_13.3.0` | 13.3.0 | |
+| `gcc_13.3.0` | 13.3.0 | SRL without 5 samples that GCC 13 cannot build: `Sound - CDDA`, `STL`, `VDP1 - 2D Sprite sphere`, `VDP1 - 3D - Flat teapot`, `VDP1 - 3D - Smooth teapot` |
 | `gcc_13.2.0` | 13.2.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_12.3.0` | 12.3.0 | Deprecated, no longer updated (last built 2024-07) |
 | `gcc_12.2.0` | 12.2.0 | Deprecated, no longer updated (last built 2024-07) |
@@ -115,3 +115,7 @@ Every library and sample set can be switched off (`INSTALL_SGL_LIB=0`, `INSTALL_
 - Source and issues: https://github.com/willll/saturn-docker
 - SH-2 toolchain scripts: https://github.com/willll/Saturn-SDK-GCC-SH2
 - VS Code setup: https://github.com/willll/saturn-docker/blob/main/Documentation/VisualIdiot.md
+
+## License
+
+The [license](https://github.com/willll/saturn-docker/blob/main/LICENSE) covers only the original work of this project. SEGA's files (SGL, SBL, their samples and the Saturn BIOS) and the third-party software in the images stay under the copyright and the license of their owners. This project is not affiliated with or endorsed by SEGA.
